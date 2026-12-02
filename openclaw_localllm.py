@@ -8,7 +8,7 @@ Hannað í samvinnu við Claude Sonnet:
   - Sjálfvirk slökkvun: slekkur á llama-server.service eftir 10 mínútna lausagang (idleStop).
   - Öryggisstöðvun: llama-night-stop.timer slekkur á þjónustunni óháð öllu kl. 07:10.
   - Aðgerðasía: ef fyrirspurn krefst aðgerða (breyta, vekja, uppfæra, keyra) er hafnað strax => Human Relay.
-  - Enska til líkansins, engin tól (tools er ALDREI sent), max_tokens=250, timeout=120s.
+  - Enska til líkansins, engin tól (tools er ALDREI sent), max_tokens=250, timeout=180s.
   - Hvers kyns bilun => LocalLlamaUnavailable => kallandi fer í Human Relay (Þrep 4).
 """
 from __future__ import annotations
@@ -31,7 +31,7 @@ NIGHT_END = dtime(7, 10)
 MIN_REMAINING_S = 90
 THERMAL_LIMIT_C = 40.0
 MAX_TOKENS = 250
-TIMEOUT_S = 120
+TIMEOUT_S = 180
 STARTUP_TIMEOUT_S = 60
 IDLE_STOP_S = 300  # 5 mínútur (losar vinnsluminni fyrr)
 MAX_QUERY_CHARS = 400

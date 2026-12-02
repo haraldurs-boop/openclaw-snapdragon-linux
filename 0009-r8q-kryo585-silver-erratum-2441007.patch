@@ -1,0 +1,15 @@
+diff --git a/arch/arm64/kernel/cpu_errata.c b/arch/arm64/kernel/cpu_errata.c
+index 4b0d5d932..65bc05040 100644
+--- a/arch/arm64/kernel/cpu_errata.c
++++ b/arch/arm64/kernel/cpu_errata.c
+@@ -333,6 +333,10 @@ static const struct arm64_cpu_capabilities arm64_repeat_tlbi_list[] = {
+ 	{
+ 		ERRATA_MIDR_ALL_VERSIONS(MIDR_CORTEX_A55),
+ 	},
++	{
++		/* Kryo 4xx/5xx Silver (Cortex-A55 based, e.g. SM8250 rdpe => r1p0) */
++		ERRATA_MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_4XX_SILVER),
++	},
+ #endif
+ #ifdef CONFIG_ARM64_ERRATUM_2441009
+ 	{

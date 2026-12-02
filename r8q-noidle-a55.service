@@ -1,0 +1,17 @@
+[Unit]
+Description=Keep SM8250 Cortex-A55 cores (cpu0-3) out of WFI using SCHED_IDLE yield
+DefaultDependencies=no
+After=r8q-offline-a77.service
+Before=sysinit.target multi-user.target shutdown.target
+ConditionKernelCommandLine=!nohlt
+
+[Service]
+LimitMEMLOCK=infinity
+Type=simple
+ExecStart=/usr/local/sbin/r8q-noidle-a55
+KillMode=control-group
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=sysinit.target

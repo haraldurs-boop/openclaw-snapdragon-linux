@@ -1,0 +1,23 @@
+[Unit]
+Description=Configure 2.5 GiB LZ4 zram swap and disable UFS /swapfile
+DefaultDependencies=no
+After=local-fs.target swap.target
+Before=sysinit.target multi-user.target
+ConditionPathExists=/sys/block/zram0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c '\
+  if ! grep -qw "/dev/zram0" /proc/swaps; then \
+    echo lz4 > /sys/block/zram0/comp_algorithm 2>/dev/null || true; \
+    echo 2560M > /sys/block/zram0/disksize; \
+    mkswap /dev/zram0 >/dev/null; \
+    swapon -p 100 /dev/zram0; \
+  fi; \
+  if grep -qw "/swapfile" /proc/swaps; then \
+    swapoff /swapfile || true; \
+  fi'
+
+[Install]
+WantedBy=multi-user.target

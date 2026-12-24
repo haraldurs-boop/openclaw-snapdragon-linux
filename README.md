@@ -162,11 +162,20 @@ systemctl status openclaw-ntfy-bridge.service
 
 ---
 
-## 5. Security & Isolation
+## 5. Hardening & Operational Mitigations
 
-- **Non-root execution:** Runs strictly under the unprivileged `openclaw` user.
-- **Sandboxed systemd flags:** `NoNewPrivileges=true`, `PrivateTmp=true`, `ProtectSystem=strict` (read-only OS paths except workspace).
-- **Core isolation:** Pinned to Silver cores via `CPUAffinity=2 3` with `Nice=10` to guarantee phone communication and system daemons always take precedence.
+Verified against the current unit files and bridge code:
+
+- **Service isolation (`openclaw-ntfy-bridge.service`):** Runs as unprivileged `openclaw:openclaw` with `NoNewPrivileges=true`, `PrivateTmp=true`, `ProtectSystem=strict`, `ReadWritePaths=/home/openclaw/.openclaw`, `CPUAffinity=2 3`, `Nice=10`, and `MemoryMax=128M`.
+- **Outbound LLM redaction (`openclaw-ntfy-bridge.py`):** `sanitize_for_external_llm()` masks API keys (`AIza*`, `AQ.*`, `gsk_*`, `tk_*`, 32–64 hex tokens), `*.tail*.ts.net` domains, MAC addresses, private/Tailscale IPv4 ranges, configured hostnames, and the `USER.md` name before external API calls.
+- **Workspace & DB boundaries:** File read/write tools normalize paths with `os.path.basename()` inside `WORKSPACE_DIR` and restrict writes to `.md` files. Uptime Kuma queries open SQLite read-only (`mode=ro` / `immutable=1`).
+- **Narrow sudoers (`openclaw-llama.sudoers.example`):** Grants `NOPASSWD` only for `start`, `stop`, `is-active`, and `status` on `llama-server.service`.
+- **Local LLM limits (`llama-server.service`, `llama-night-stop.timer`):** Binds to `127.0.0.1:8081` with `--no-webui`, thermal pre-check (`ExecStartPre=/usr/local/bin/temp-ok.sh`), `CPUAffinity=2 3`, `Nice=19`, `MemoryMax=2.5G`, `OOMScoreAdjust=900`, and a scheduled morning stop.
+
+### Known Gaps
+- `tool_run_shell_command()` executes `subprocess.run(..., shell=True, timeout=15)` without an allowlist or confirmation prompt; containment relies on the `openclaw` user permissions.
+- `llama-server.service` runs as `User=root` rather than a dedicated unprivileged account.
+- `tool_trigger_system_update()` passes its token in a query string over local HTTP (`127.0.0.1:8080`), and Gemini API requests pass the key in `?key=` rather than a header.
 
 ---
 
